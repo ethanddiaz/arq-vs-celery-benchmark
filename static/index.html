@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -647,12 +647,12 @@
           <span>Real-Time Benchmark</span>
         </h1>
         <p class="brand-subtitle">
-          Comparativa empírica en vivo vía FastAPI + Redis Pub/Sub + PostgreSQL + WebSockets
+          Live empirical comparison powered by FastAPI + Redis Pub/Sub + PostgreSQL + WebSockets
         </p>
       </div>
       <div class="health-pill" id="healthPill">
         <span class="health-dot" id="healthDot"></span>
-        <span id="healthText">Verificando servicios...</span>
+        <span id="healthText">Checking services...</span>
       </div>
     </header>
 
@@ -660,8 +660,8 @@
     <section class="control-bar">
       <div class="controls-group">
         <div class="field">
-          <label>Tipo de Carga (Workload)</label>
-          <div class="segmented" role="group" aria-label="Selector de workload">
+          <label>Workload Type</label>
+          <div class="segmented" role="group" aria-label="Workload selector">
             <button type="button" id="btnWorkloadIo" class="active" data-workload="io">
               I/O-bound (sleep 250ms)
             </button>
@@ -672,17 +672,17 @@
         </div>
 
         <div class="field">
-          <label for="stepsInput">Pasos (Steps)</label>
+          <label for="stepsInput">Steps</label>
           <input type="number" id="stepsInput" min="1" max="100" value="10" />
         </div>
       </div>
 
       <div class="actions-group">
-        <button type="button" class="btn-secondary" id="btnBurstRace" title="Dispara 8 carreras simultáneas para evidenciar saturación de procesos vs event loop">
-          Ráfaga Concurrente (×8)
+        <button type="button" class="btn-secondary" id="btnBurstRace" title="Fire 8 simultaneous races to highlight process pool saturation vs event loop concurrency">
+          Concurrent Burst (×8)
         </button>
         <button type="button" class="btn-primary" id="btnLaunchRace">
-          Lanzar carrera (ARQ vs Celery)
+          Launch Race (ARQ vs Celery)
         </button>
       </div>
     </section>
@@ -701,9 +701,9 @@
           <div>
             <div class="engine-name">
               <span class="tag-arq">ARQ Worker</span>
-              <span class="winner-chip">GANADOR</span>
+              <span class="winner-chip">WINNER</span>
             </div>
-            <div class="engine-arch">Asyncio Event Loop Nativo · asyncpg · Single Process</div>
+            <div class="engine-arch">Native Asyncio Event Loop · asyncpg · Single Process</div>
           </div>
           <span class="status-badge status-IDLE" id="arqStatus">IDLE</span>
         </div>
@@ -742,9 +742,9 @@
           <div>
             <div class="engine-name">
               <span class="tag-celery">Celery Worker</span>
-              <span class="winner-chip">GANADOR</span>
+              <span class="winner-chip">WINNER</span>
             </div>
-            <div class="engine-arch">Prefork Clásico (4 procesos) · psycopg2 Sync · Multi-Core</div>
+            <div class="engine-arch">Classic Prefork (4 processes) · psycopg2 Sync · Multi-Core</div>
           </div>
           <span class="status-badge status-IDLE" id="celeryStatus">IDLE</span>
         </div>
@@ -782,19 +782,19 @@
     <section class="section-card">
       <div class="section-header">
         <div>
-          <h2 class="section-title">Promedios Históricos en PostgreSQL (<span id="totalCompletedCount">0</span> completadas)</h2>
-          <p class="section-desc">Agrupados por motor de cola y tipo de carga desde <code>GET /metrics/summary</code></p>
+          <h2 class="section-title">Historical Averages in PostgreSQL (<span id="totalCompletedCount">0</span> completed)</h2>
+          <p class="section-desc">Grouped by queue engine and workload type from <code>GET /metrics/summary</code></p>
         </div>
-        <button type="button" class="btn-secondary" id="btnRefreshMetrics">Refrescar métricas</button>
+        <button type="button" class="btn-secondary" id="btnRefreshMetrics">Refresh Metrics</button>
       </div>
 
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Motor</th>
+              <th>Engine</th>
               <th>Workload</th>
-              <th>Completadas</th>
+              <th>Completed</th>
               <th>Avg Enqueue (ms)</th>
               <th>Avg Queue Wait (ms)</th>
               <th>Avg Execution (ms)</th>
@@ -803,7 +803,7 @@
           </thead>
           <tbody id="metricsTableBody">
             <tr>
-              <td colspan="7" class="empty-row">Aún no hay tareas completadas. Lanza una carrera para poblar métricas reales.</td>
+              <td colspan="7" class="empty-row">No completed tasks yet. Launch a race to populate live metrics.</td>
             </tr>
           </tbody>
         </table>
@@ -813,55 +813,55 @@
     <!-- Expandable Architectural Comparison -->
     <details class="comparison-accordion" open>
       <summary>
-        <span>¿Cuándo gana ARQ vs cuándo gana Celery?</span>
+        <span>When does ARQ win vs when does Celery win?</span>
         <span class="chevron">▼</span>
       </summary>
       <div class="comparison-body">
         <div class="comp-item">
           <h4>
-            <span>1. Cargas I/O-Bound (APIs externas, LLMs, Emails, SQL async)</span>
-            <span class="engine-pill pill-arq">Gana ARQ</span>
+            <span>1. I/O-Bound Workloads (External APIs, LLMs, Emails, Async SQL)</span>
+            <span class="engine-pill pill-arq">ARQ Wins</span>
           </h4>
           <p>
-            ARQ ejecuta cientos de corrutinas concurrentes en un único <code>asyncio</code> event loop sin bloquear hilos.
-            Cuando llegan 50 tareas I/O simultáneas, ARQ las procesa en paralelo cooperativo con <code>queue_wait_ms</code> cercano a cero,
-            mientras que Celery con <code>prefork=4</code> solo atiende 4 a la vez y encola las otras 46.
+            ARQ runs hundreds of concurrent coroutines on a single <code>asyncio</code> event loop without blocking threads.
+            When 50 I/O tasks arrive simultaneously, ARQ processes them concurrently with near-zero <code>queue_wait_ms</code>,
+            whereas Celery with <code>prefork=4</code> only handles 4 at a time and queues the remaining 46.
           </p>
         </div>
 
         <div class="comp-item">
           <h4>
-            <span>2. Cargas CPU-Bound (Hashing, Pandas, PDF/Imagen, ML)</span>
-            <span class="engine-pill pill-celery">Gana Celery</span>
+            <span>2. CPU-Bound Workloads (Hashing, Pandas, PDF/Image, ML)</span>
+            <span class="engine-pill pill-celery">Celery Wins</span>
           </h4>
           <p>
-            El cálculo intensivo bloquea el único hilo del event loop en ARQ y queda limitado por el GIL a 1 núcleo de CPU.
-            Celery levanta múltiples procesos hijos independientes (<code>prefork</code>), cada uno con su propio intérprete Python y GIL,
-            escalando horizontalmente sobre todos los núcleos físicos de la máquina.
+            Intensive computation blocks ARQ's single event-loop thread and is restricted by the GIL to 1 CPU core.
+            Celery spawns independent child processes (<code>prefork</code>), each with its own Python interpreter and GIL,
+            scaling horizontally across all physical CPU cores.
           </p>
         </div>
 
         <div class="comp-item">
           <h4>
-            <span>3. Huella de Memoria RAM y Simplicidad con FastAPI</span>
-            <span class="engine-pill pill-arq">Gana ARQ</span>
+            <span>3. RAM Footprint &amp; FastAPI Alignment</span>
+            <span class="engine-pill pill-arq">ARQ Wins</span>
           </h4>
           <p>
-            Un contenedor ARQ consume ~35–55 MB de RAM incluso manejando 100 jobs I/O simultáneos y reutiliza de forma nativa
-            el código <code>async/await</code> (<code>asyncpg</code>, <code>httpx</code>) de FastAPI. Celery clona el proceso por cada worker
-            prefork, multiplicando el consumo base a ~160–300+ MB de RAM.
+            An ARQ container consumes ~35–55 MB of RAM even while handling 100 simultaneous I/O jobs and natively reuses
+            FastAPI's <code>async/await</code> stack (<code>asyncpg</code>, <code>httpx</code>). Celery forks a full OS process per
+            prefork worker, multiplying baseline memory usage to ~160–300+ MB of RAM.
           </p>
         </div>
 
         <div class="comp-item">
           <h4>
-            <span>4. Orquestación Avanzada y Flexibilidad de Broker</span>
-            <span class="engine-pill pill-celery">Gana Celery</span>
+            <span>4. Advanced Orchestration &amp; Broker Flexibility</span>
+            <span class="engine-pill pill-celery">Celery Wins</span>
           </h4>
           <p>
-            ARQ está acoplado exclusivamente a Redis y ofrece primitivas ligeras (<code>cron</code>, reintentos, <code>_job_id</code>).
-            Celery soporta RabbitMQ, Redis y Amazon SQS, incorpora <strong>Canvas</strong> (<code>chain</code>, <code>group</code>, <code>chord</code>)
-            para DAGs complejos y cuenta con monitoreo maduro como <strong>Flower</strong>.
+            ARQ is coupled exclusively to Redis and provides lightweight primitives (<code>cron</code>, retries, <code>_job_id</code>).
+            Celery supports RabbitMQ, Redis, and Amazon SQS, ships with <strong>Canvas</strong> (<code>chain</code>, <code>group</code>, <code>chord</code>)
+            for complex DAGs, and offers mature monitoring tools like <strong>Flower</strong>.
           </p>
         </div>
       </div>
@@ -907,11 +907,11 @@
           text.textContent = `PG: ${data.database} · Redis: ${data.redis}`;
         } else {
           dot.className = "health-dot err";
-          text.textContent = `Degradado (${data.database} / ${data.redis})`;
+          text.textContent = `Degraded (${data.database} / ${data.redis})`;
         }
       } catch (_err) {
         dot.className = "health-dot err";
-        text.textContent = "API sin conexión";
+        text.textContent = "API offline";
       }
     }
 
@@ -929,7 +929,7 @@
         badge.textContent = "PENDING";
         badge.className = "status-badge status-PENDING";
 
-        document.getElementById(`${eng}TaskId`).textContent = "task_id: encolando...";
+        document.getElementById(`${eng}TaskId`).textContent = "task_id: queueing...";
         document.getElementById(`${eng}ProgressPct`).textContent = "0%";
         document.getElementById(`${eng}ProgressBar`).style.width = "0%";
         document.getElementById(`${eng}EnqueueMs`).textContent = "—";
@@ -981,7 +981,7 @@
       const deltaEl = document.getElementById("winnerDelta");
 
       if (arq.status !== "COMPLETED" || cel.status !== "COMPLETED") {
-        msgEl.textContent = "La carrera finalizó con al menos una tarea fallida.";
+        msgEl.textContent = "The race finished with at least one failed task.";
         deltaEl.textContent = `${arq.status} vs ${cel.status}`;
         banner.classList.add("visible");
         return;
@@ -994,13 +994,13 @@
       if (arqTotal <= celTotal) {
         document.getElementById("arqCard").classList.add("is-winner");
         const speedup = celTotal > 0 ? (((celTotal - arqTotal) / celTotal) * 100).toFixed(1) : "0.0";
-        msgEl.innerHTML = `<span class="winner-highlight">ARQ ganó la carrera</span> con un tiempo total de <strong>${arqTotal.toFixed(2)} ms</strong> frente a ${celTotal.toFixed(2)} ms de Celery.`;
-        deltaEl.textContent = `-${diffMs.toFixed(2)} ms (${speedup}% más rápido)`;
+        msgEl.innerHTML = `<span class="winner-highlight">ARQ won the race</span> with a total time of <strong>${arqTotal.toFixed(2)} ms</strong> vs Celery's ${celTotal.toFixed(2)} ms.`;
+        deltaEl.textContent = `-${diffMs.toFixed(2)} ms (${speedup}% faster)`;
       } else {
         document.getElementById("celeryCard").classList.add("is-winner");
         const speedup = arqTotal > 0 ? (((arqTotal - celTotal) / arqTotal) * 100).toFixed(1) : "0.0";
-        msgEl.innerHTML = `<span class="winner-highlight">Celery ganó la carrera</span> con un tiempo total de <strong>${celTotal.toFixed(2)} ms</strong> frente a ${arqTotal.toFixed(2)} ms de ARQ.`;
-        deltaEl.textContent = `-${diffMs.toFixed(2)} ms (${speedup}% más rápido)`;
+        msgEl.innerHTML = `<span class="winner-highlight">Celery won the race</span> with a total time of <strong>${celTotal.toFixed(2)} ms</strong> vs ARQ's ${arqTotal.toFixed(2)} ms.`;
+        deltaEl.textContent = `-${diffMs.toFixed(2)} ms (${speedup}% faster)`;
       }
       banner.classList.add("visible");
     }
@@ -1074,7 +1074,7 @@
         connectTaskWebSocket("arq", trackedRace.arq_task_id);
         connectTaskWebSocket("celery", trackedRace.celery_task_id);
       } catch (err) {
-        alert(`Error al lanzar la carrera: ${err.message}`);
+        alert(`Failed to launch race: ${err.message}`);
         btnLaunch.disabled = false;
         btnBurst.disabled = false;
       }
@@ -1090,7 +1090,7 @@
         countSpan.textContent = data.total_completed ?? 0;
 
         if (!data.summary || data.summary.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" class="empty-row">Aún no hay tareas completadas. Lanza una carrera para poblar métricas reales.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="7" class="empty-row">No completed tasks yet. Launch a race to populate live metrics.</td></tr>`;
           return;
         }
 
