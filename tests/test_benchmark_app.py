@@ -95,8 +95,8 @@ def test_smoke_ui_and_health():
     with TestClient(app) as client:
         index_res = client.get("/")
         assert index_res.status_code == 200
-        assert "Lanzar carrera (ARQ vs Celery)" in index_res.text
-        assert "¿Cuándo gana ARQ vs cuándo gana Celery?" in index_res.text
+        assert "Launch Race (ARQ vs Celery)" in index_res.text
+        assert "When does ARQ win vs when does Celery win?" in index_res.text
 
         health_res = client.get("/health")
         assert health_res.status_code == 200
